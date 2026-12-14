@@ -1,0 +1,24 @@
+services:
+  gateway:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      NG_ADMIN: ${NG_ADMIN:?Run python setup_env.py}
+      NG_TOKEN: ${NG_TOKEN:?Run python setup_env.py}
+      NG_MASTER: ${NG_MASTER:?Run python setup_env.py}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434/v1}
+    volumes: [store:/app/data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [local]
+    volumes: [models:/root/.ollama]
+    restart: unless-stopped
+volumes:
+  store:
+  models:
